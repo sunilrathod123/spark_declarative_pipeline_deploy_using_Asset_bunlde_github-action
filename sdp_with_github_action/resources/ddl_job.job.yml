@@ -1,0 +1,27 @@
+
+resources:
+  jobs:
+    ddl_initialization_job:
+      name: ddl_initialization_${bundle.target}
+
+      tasks:
+        - task_key: initialize_unity_catalog
+
+          sql_task:
+            file:
+              path: ${workspace.file_path}/src/ddl/initialize_uc.sql
+              source: WORKSPACE
+
+            warehouse_id: ${var.warehouse_id}
+
+            parameters:
+              catalog: ${var.catalog}
+
+              bronze_schema: ${var.catalog}.bronze
+              silver_schema: ${var.catalog}.silver
+              gold_schema: ${var.catalog}.gold
+
+              employee_bronze: ${var.catalog}.bronze.employee
+              employee_silver: ${var.catalog}.silver.employee
+              employee_gold: ${var.catalog}.gold.employee
+              department_gold: ${var.catalog}.gold.department

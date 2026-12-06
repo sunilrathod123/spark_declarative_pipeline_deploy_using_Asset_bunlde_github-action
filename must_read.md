@@ -1,0 +1,1 @@
+1. we can run deploy using anully in this ind ev and prod,we ca automate also
