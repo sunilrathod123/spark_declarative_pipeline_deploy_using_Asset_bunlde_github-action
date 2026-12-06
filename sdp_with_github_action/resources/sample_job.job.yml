@@ -1,0 +1,26 @@
+
+resources:
+  jobs:
+    sample_job:
+      name: sample_job_${var.env}
+
+      trigger:
+        periodic:
+          interval: 1
+          unit: DAYS
+
+      email_notifications:
+        on_failure:
+          - sunilrathodm3@gmail.com
+        on_success:
+          - sunilrathodm3@gmail.com
+
+      tasks:
+        - task_key: refresh_pipeline
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.sdp_with_github_action_etl.id}
+
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "5"

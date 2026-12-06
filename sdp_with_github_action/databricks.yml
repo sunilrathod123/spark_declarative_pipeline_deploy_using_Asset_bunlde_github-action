@@ -1,0 +1,68 @@
+
+bundle:
+  name: sdp_with_github_action
+  uuid: 3c78e332-38a1-4cb7-b2f3-9e76fb4673f3
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Target catalog
+
+  source_schema:
+    description: Source schema
+
+  target_schema:
+    description: Target schema
+
+  env:
+    description: Environment name
+
+targets:
+  pre_dev:
+    mode: development
+    default: true
+
+    workspace:
+      host: https://dbc-570cce96-0405.cloud.databricks.com
+
+    variables:
+      catalog: workspace
+      source_schema: bronze
+      target_schema: gold
+      env: workspace
+
+  dev:
+    mode: production
+
+    workspace:
+      host: https://dbc-570cce96-0405.cloud.databricks.com
+      root_path: /Workspace/Users/sunilrathodm3@gmail.com/.bundle/${bundle.name}/${bundle.target}
+
+    variables:
+      catalog: dev
+      source_schema: bronze
+      target_schema: gold
+      env: dev
+
+    permissions:
+      - user_name: sunilrathodm3@gmail.com
+        level: CAN_MANAGE
+
+  prod:
+    mode: production
+
+    workspace:
+      host: https://dbc-570cce96-0405.cloud.databricks.com
+      root_path: /Workspace/Users/sunilrathodm3@gmail.com/.bundle/${bundle.name}/${bundle.target}
+
+    variables:
+      catalog: prod
+      source_schema: bronze
+      target_schema: gold
+      env: prod
+
+    permissions:
+      - user_name: sunilrathodm3@gmail.com
+        level: CAN_MANAGE
