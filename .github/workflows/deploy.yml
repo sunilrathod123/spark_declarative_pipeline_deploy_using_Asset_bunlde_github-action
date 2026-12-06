@@ -1,0 +1,122 @@
+
+name: Databricks Asset Bundle CI-CD
+
+on:
+  # Automatically deploy DEV when code is pushed to main
+  push:
+    branches:
+      - main
+
+  # Manually select DEV or PROD deploymentd
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Select deployment environment"
+        required: true
+        type: choice
+        options:
+          - dev
+          - prod
+
+# GitHub permissions
+permissions:
+  contents: read
+
+# Prevent simultaneous deployments to the same target
+concurrency:
+  group: databricks-deploy-${{ github.event_name == 'push' && 'dev' || inputs.target }}
+  cancel-in-progress: false
+
+jobs:
+
+  deploy:
+    name: Deploy Databricks - ${{ github.event_name == 'push' && 'dev' || inputs.target }}
+
+    runs-on: ubuntu-latest
+
+    # Allow automatic DEV and manual DEV/PROD from main
+    if: >-
+      github.event_name == 'push' ||
+      (
+        github.event_name == 'workflow_dispatch' &&
+        github.ref == 'refs/heads/main' &&
+        (inputs.target == 'dev' || inputs.target == 'prod')
+      )
+
+    # PROD environment can have required reviewers
+    environment:
+      name: ${{ github.event_name == 'push' && 'dev' || inputs.target }}
+
+    env:
+      # Databricks authentication
+      DATABRICKS_HOST: ${{ vars.DATABRICKS_HOST }}
+      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+
+      # Select deployment target
+      DEPLOY_TARGET: ${{ github.event_name == 'push' && 'dev' || inputs.target }}
+
+    steps:
+
+      # ------------------------------------------------
+      # 1. Checkout GitHub repository
+      # ------------------------------------------------
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # ------------------------------------------------
+      # 2. Install Databricks CLI
+      # ------------------------------------------------
+      - name: Install Databricks CLI
+        uses: databricks/setup-cli@main
+
+      # ------------------------------------------------
+      # 3. Verify Databricks authentication
+      # ------------------------------------------------
+      - name: Verify Databricks connection
+        run: |
+          databricks current-user me
+
+      # ------------------------------------------------
+      # 4. Validate Asset Bundle
+      # ------------------------------------------------
+      - name: Validate Databricks bundle
+        run: |
+          echo "Validating target: $DEPLOY_TARGET"
+
+          databricks bundle validate \
+            --target "$DEPLOY_TARGET"
+
+      # ------------------------------------------------
+      # 5. Deploy Asset Bundle
+      # ------------------------------------------------
+      - name: Deploy Databricks bundle
+        run: |
+          echo "Deploying to: $DEPLOY_TARGET"
+
+          databricks bundle deploy \
+            --target "$DEPLOY_TARGET"
+
+      # ------------------------------------------------
+      # 6. Deployment summary
+      # ------------------------------------------------
+      - name: Deployment summary
+        if: success()
+        run: |
+          echo "===================================="
+          echo "Databricks deployment successful"
+          echo "===================================="
+          echo "Repository : $GITHUB_REPOSITORY"
+          echo "Branch     : $GITHUB_REF_NAME"
+          echo "Environment: $DEPLOY_TARGET"
+          echo "Bundle     : sdp_with_github_action"
+          echo "===================================="
+
+      # ------------------------------------------------
+      # 7. Failure summary
+      # ------------------------------------------------
+      - name: Deployment failed
+        if: failure()
+        run: |
+          echo "Databricks deployment failed!"
+          echo "Environment: $DEPLOY_TARGET"
+          exit 1
