@@ -4,6 +4,8 @@ resources:
     ddl_initialization_job:
       name: ddl_initialization_${bundle.target}
 
+      description: "Initialize Unity Catalog, schemas and tables for each environment"
+
       tasks:
         - task_key: initialize_unity_catalog
 
@@ -25,3 +27,10 @@ resources:
               employee_silver: ${var.catalog}.silver.employee
               employee_gold: ${var.catalog}.gold.employee
               department_gold: ${var.catalog}.gold.department
+
+      max_concurrent_runs: 1
+
+      tags:
+        application: sdp_with_github_action
+        environment: ${var.env}
+        deployment_type: ddl_initialization

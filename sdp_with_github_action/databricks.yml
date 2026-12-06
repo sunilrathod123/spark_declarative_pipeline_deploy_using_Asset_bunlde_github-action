@@ -1,4 +1,6 @@
 
+# Databricks Asset Bundle Configuration
+
 bundle:
   name: sdp_with_github_action
   uuid: 3c78e332-38a1-4cb7-b2f3-9e76fb4673f3
@@ -6,9 +8,14 @@ bundle:
 include:
   - resources/*.yml
 
+# =====================================================
+# GLOBAL VARIABLES
+# =====================================================
+
 variables:
+
   catalog:
-    description: Target catalog
+    description: Target Unity Catalog
 
   source_schema:
     description: Source schema
@@ -19,7 +26,20 @@ variables:
   env:
     description: Environment name
 
+  warehouse_id:
+    description: Databricks SQL Warehouse ID
+
+
+# =====================================================
+# DEPLOYMENT TARGETS
+# =====================================================
+
 targets:
+
+  # ---------------------------------------------------
+  # PRE-DEV
+  # ---------------------------------------------------
+
   pre_dev:
     mode: development
     default: true
@@ -32,6 +52,12 @@ targets:
       source_schema: bronze
       target_schema: gold
       env: workspace
+      warehouse_id: ad6021fb5e2431cb
+
+
+  # ---------------------------------------------------
+  # DEV
+  # ---------------------------------------------------
 
   dev:
     mode: production
@@ -45,10 +71,39 @@ targets:
       source_schema: bronze
       target_schema: gold
       env: dev
+      warehouse_id: ad6021fb5e2431cb
 
     permissions:
       - user_name: sunilrathodm3@gmail.com
         level: CAN_MANAGE
+
+
+  # ---------------------------------------------------
+  # QA
+  # ---------------------------------------------------
+
+  qa:
+    mode: production
+
+    workspace:
+      host: https://dbc-570cce96-0405.cloud.databricks.com
+      root_path: /Workspace/Users/sunilrathodm3@gmail.com/.bundle/${bundle.name}/${bundle.target}
+
+    variables:
+      catalog: qa
+      source_schema: bronze
+      target_schema: gold
+      env: qa
+      warehouse_id: ad6021fb5e2431cb
+
+    permissions:
+      - user_name: sunilrathodm3@gmail.com
+        level: CAN_MANAGE
+
+
+  # ---------------------------------------------------
+  # PROD
+  # ---------------------------------------------------
 
   prod:
     mode: production
@@ -62,6 +117,7 @@ targets:
       source_schema: bronze
       target_schema: gold
       env: prod
+      warehouse_id: ad6021fb5e2431cb
 
     permissions:
       - user_name: sunilrathodm3@gmail.com
