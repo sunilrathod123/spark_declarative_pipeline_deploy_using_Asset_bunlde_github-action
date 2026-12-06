@@ -1,0 +1,18 @@
+
+resources:
+  schemas:
+
+    bronze_schema:
+      name: bronze_test
+      catalog_name: ${var.catalog}
+      comment: Bronze layer schema
+
+    silver_schema:
+      name: silver_test
+      catalog_name: ${var.catalog}
+      comment: Silver layer schema
+
+    gold_schema:
+      name: gold_test
+      catalog_name: ${var.catalog}
+      comment: Gold layer schema
