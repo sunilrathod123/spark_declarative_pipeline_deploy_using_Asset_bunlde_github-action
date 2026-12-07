@@ -3,7 +3,7 @@ resources:
   schemas:
 
     bronze_schema:
-      name: bronze_test
+      name: bronze_testt
       catalog_name: ${var.catalog}
       comment: Bronze layer schema
 
