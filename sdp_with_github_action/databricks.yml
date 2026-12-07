@@ -8,12 +8,7 @@ bundle:
 include:
   - resources/*.yml
 
-# =====================================================
-# GLOBAL VARIABLES
-# =====================================================
-
 variables:
-
   catalog:
     description: Target Unity Catalog
 
@@ -29,16 +24,10 @@ variables:
   warehouse_id:
     description: Databricks SQL Warehouse ID
 
-
-# =====================================================
-# DEPLOYMENT TARGETS
-# =====================================================
+  notebook_param:
+    description: Environment-specific notebook parameter
 
 targets:
-
-  # ---------------------------------------------------
-  # PRE-DEV
-  # ---------------------------------------------------
 
   pre_dev:
     mode: development
@@ -53,11 +42,7 @@ targets:
       target_schema: gold
       env: workspace
       warehouse_id: ad6021fb5e2431cb
-
-
-  # ---------------------------------------------------
-  # DEV
-  # ---------------------------------------------------
+      notebook_param: sunil_Dev
 
   dev:
     mode: production
@@ -72,15 +57,11 @@ targets:
       target_schema: gold
       env: dev
       warehouse_id: ad6021fb5e2431cb
+      notebook_param: sunil_Dev
 
     permissions:
       - user_name: sunilrathodm3@gmail.com
         level: CAN_MANAGE
-
-
-  # ---------------------------------------------------
-  # QA
-  # ---------------------------------------------------
 
   qa:
     mode: production
@@ -95,22 +76,18 @@ targets:
       target_schema: gold
       env: qa
       warehouse_id: ad6021fb5e2431cb
+      notebook_param: sunil_QA
 
     permissions:
       - user_name: sunilrathodm3@gmail.com
         level: CAN_MANAGE
-
-
-  # ---------------------------------------------------
-  # PROD
-  # ---------------------------------------------------
 
   prod:
     mode: production
 
     workspace:
       host: https://dbc-570cce96-0405.cloud.databricks.com
-      root_path: /Workspace/Users/sunilrathodm3@gmail.com/.bundle/${bundle.name}/${bundle.target}
+      root_path: /Workspace/Users/sunilrathod3@gmail.com/.bundle/${bundle.name}/${bundle.target}
 
     variables:
       catalog: prod
@@ -118,6 +95,7 @@ targets:
       target_schema: gold
       env: prod
       warehouse_id: ad6021fb5e2431cb
+      notebook_param: prod_sunil
 
     permissions:
       - user_name: sunilrathodm3@gmail.com
