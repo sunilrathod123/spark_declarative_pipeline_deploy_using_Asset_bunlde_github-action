@@ -1,0 +1,72 @@
+
+resources:
+  jobs:
+    test_notebook_job:
+
+      # Environment-specific job name
+      name: test_notebook_${bundle.target}
+
+      description: >
+        Production-ready notebook execution job
+        managed through Databricks Asset Bundles.
+
+      # Environment-specific notebook parameter
+      parameters:
+        - name: name
+          default: ${var.notebook_param}
+
+      # Email notifications
+      email_notifications:
+        on_start:
+          - sunilrathodm3@gmail.com
+
+        on_success:
+          - sunilrathodm3@gmail.com
+
+        on_failure:
+          - sunilrathodm3@gmail.com
+
+      # Job execution settings
+      max_concurrent_runs: 1
+      timeout_seconds: 3600
+
+      queue:
+        enabled: true
+
+      # Retry and execute notebook
+      tasks:
+        - task_key: execute_test_notebook
+
+          notebook_task:
+            notebook_path: ../src/nb/test
+
+          max_retries: 2
+          min_retry_interval_millis: 60000
+          retry_on_timeout: true
+
+          environment_key: default
+
+      # Serverless environment
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "5"
+
+      # Daily schedule: 1 AM IST
+      # Initially paused. Activate when required.
+      schedule:
+        quartz_cron_expression: "0 0 1 * * ?"
+        timezone_id: Asia/Kolkata
+        pause_status: PAUSED
+
+      # Job access permissions
+      permissions:
+        - user_name: sunilrathodm3@gmail.com
+          level: CAN_MANAGE
+
+      # Job metadata
+      tags:
+        project: sdp_with_github_action
+        environment: ${bundle.target}
+        managed_by: github_actions
+        workload: notebook_execution
