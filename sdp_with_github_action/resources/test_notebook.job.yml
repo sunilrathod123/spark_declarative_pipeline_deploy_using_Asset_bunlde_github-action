@@ -38,7 +38,7 @@ resources:
         - task_key: execute_test_notebook
 
           notebook_task:
-            notebook_path: ../src/nb/test
+            notebook_path: ../src/nb/test.ipynb
 
           max_retries: 2
           min_retry_interval_millis: 60000
